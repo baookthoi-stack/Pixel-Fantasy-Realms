@@ -1,0 +1,29 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Static tests
+        run: |
+          python tools/validate_project.py
+          python -m unittest discover -s tests/static -v
+      - name: Install Rojo 7.8.1
+        run: |
+          curl -sSfL -o rojo.zip https://github.com/rojo-rbx/rojo/releases/download/v7.8.1/rojo-7.8.1-linux-x86_64.zip
+          unzip rojo.zip -d "$RUNNER_TEMP/rojo"
+          chmod +x "$RUNNER_TEMP/rojo/rojo"
+      - name: Build
+        run: |
+          mkdir -p build
+          "$RUNNER_TEMP/rojo/rojo" build default.project.json -o build/PixelFantasyRealms.rbxlx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelFantasyRealms
+          path: build/PixelFantasyRealms.rbxlx

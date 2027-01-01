@@ -1,0 +1,1 @@
+-- Thay script hồi máu mặc định của Roblox: máu chỉ hồi khi no và đủ nước (xem Main.server.lua).
